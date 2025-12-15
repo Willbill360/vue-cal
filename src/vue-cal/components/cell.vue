@@ -152,7 +152,6 @@ const awaitingEventCreation = ref(false)
 
 // Overlapping events calculation (only updates when event IDs or date ranges change).
 const overlappingEvents = ref({ cellOverlaps: {}, longestStreak: 0 })
-const overlappingBackgroundEvents = ref({ cellOverlaps: {}, longestStreak: 0 })
 
 // While dragging in the cell render an event placeholder, before it becomes a normal calendar event.
 // The calendar creation could be canceled for different wanted reasons at the end of dragging.
@@ -267,21 +266,6 @@ const cellEventsPerSchedule = computed(() => {
   }, {})
 })
 
-// Assign the proper styles (width or height) to the event if it's overlapping
-const assignStylesForOverlappingEvents = (globalStyles, isRTL, isHzl, event, knownOverlappingEvents, shouldStackEvents) => {
-  const eventId = event._.id
-  const { maxConcurrent = 1, position = 0 } = knownOverlappingEvents.value.cellOverlaps[eventId] || {}
-
-  const rightOrLeft = isRTL ? 'right' : 'left'
-  const widthOrHeight = isHzl ? 'height' : 'width'
-  globalStyles[eventId] = { [isHzl ? 'top' : rightOrLeft]: `${(100 / maxConcurrent) * position}%` }
-  // Stack overlapping events on top of each other if the stackEvents prop is set to true.
-  if (shouldStackEvents) {
-    globalStyles[eventId][widthOrHeight] = `${(100 / maxConcurrent) + (position === maxConcurrent - 1 ? 0 : 15)}%`
-  }
-  else globalStyles[eventId][widthOrHeight] = `${100 / maxConcurrent}%`
-}
-
 // Compute styles for event width & offset.
 const eventStyles = computed(() => {
   if (view.isMonth || view.isYear || view.isYears || props.allDay) return {}
@@ -289,16 +273,19 @@ const eventStyles = computed(() => {
   const isHzl = config.horizontal
   const styles = {}
 
-  const foregroundEvents = cellEvents.value.filter(event => !event.background)
-  for (const event of foregroundEvents) {
-    assignStylesForOverlappingEvents(styles, isRTL, isHzl, event, overlappingEvents, config.stackEvents)
-  }
+  for (const event of cellEvents.value) {
+    const eventId = event._.id
+    const { maxConcurrent = 1, position = 0 } = overlappingEvents.value.cellOverlaps[eventId] || {}
 
-  const backgroundEvents = cellEvents.value.filter(event => event.background)
-  for (const event of backgroundEvents) {
-    assignStylesForOverlappingEvents(styles, isRTL, isHzl, event, overlappingBackgroundEvents, config.stackBackgroundEvents)
+    const rightOrLeft = isRTL ? 'right' : 'left'
+    const widthOrHeight = isHzl ? 'height' : 'width'
+    styles[eventId] = { [isHzl ? 'top' : rightOrLeft]: `${(100 / maxConcurrent) * position}%` }
+    // Stack overlapping events on top of each other if the stackEvents prop is set to true.
+    if (config.stackEvents) {
+      styles[eventId][widthOrHeight] = `${(100 / maxConcurrent) + (position === maxConcurrent - 1 ? 0 : 15)}%`
+    }
+    else styles[eventId][widthOrHeight] = `${100 / maxConcurrent}%`
   }
-
   return styles
 })
 
@@ -396,33 +383,6 @@ const cellEventListeners = computed(() => {
 
   const eventListeners = { ...config.eventListeners.cell }
 
-  // Helper: try to detect a schedule id from the event target (dataset or closest schedule element)
-  const detectScheduleFromDOM = (evt) => {
-    try {
-      const tgt = (evt.target || evt.e?.target)
-      // Prefer direct dataset.schedule, otherwise check the closest schedule element.
-      const ds = tgt?.dataset?.schedule ?? tgt?.closest?.('.vuecal__schedule')?.dataset?.schedule
-      if (ds !== undefined && ds !== null && ds !== '') return ~~ds
-    } catch (err) {
-      // ignore parsing errors
-    }
-    return null
-  }
-
-  // Build a cell payload that includes a schedule detected from the DOM event if possible.
-  const buildCellPayload = (evt) => {
-    // If the incoming payload is already wrapped (e.g. some code may call handlers with {e, cell, cursor}),
-    // then keep the provided cell.
-    if (!evt || !evt.target && !evt.e) return cellInfo.value
-
-    const detected = detectScheduleFromDOM(evt)
-    const schedule = (detected !== null && detected !== undefined) ? detected : touch.schedule
-    return {
-      ...cellInfo.value,
-      ...(typeof schedule === 'number' && !Number.isNaN(schedule) ? { schedule } : {})
-    }
-  }
-
   // Inject the cell details in each eventListener handler call as 2nd param.
   for (const [eventListener, handler] of Object.entries(eventListeners)) {
     eventListeners[eventListener] = e => {
@@ -432,7 +392,7 @@ const cellEventListeners = computed(() => {
       if ((e.target || e.e?.target).closest?.('.vuecal__event')) return
 
       // Check if e.type to not rewrap the DOM event in an object if already done.
-      handler(e.type ? { e, cell: buildCellPayload(e), cursor: cursorInfo.value } : e)
+      handler(e.type ? { e, cell: cellInfo.value, cursor: cursorInfo.value } : e)
     }
   }
 
@@ -446,14 +406,14 @@ const cellEventListeners = computed(() => {
     onCellClick()
     const cursor = getTimeAtCursor(e)
 
-    externalHandlers.click?.({ e, cell: buildCellPayload(e), cursor })
+    externalHandlers.click?.({ e, cell: cellInfo.value, cursor })
 
     if (clickTimeout) clickTimeout = clearTimeout(clickTimeout)
     else {
       clickTimeout = setTimeout(() => {
         clickTimeout = null
         // Handle delayed single click.
-        externalHandlers['delayed-click']?.({ e, cell: buildCellPayload(e), cursor })
+        externalHandlers['delayed-click']?.({ e, cell: cellInfo.value, cursor })
       }, 400)
     }
   }
@@ -461,12 +421,12 @@ const cellEventListeners = computed(() => {
   if (config.time && view.isDay || view.isDays || view.isWeek) {
     eventListeners.touchstart = e => {
       onMousedown(e.e || e)
-      externalHandlers.touchstart?.({ e, cell: buildCellPayload(e), cursor: cursorInfo.value })
+      externalHandlers.touchstart?.({ e, cell: cellInfo.value, cursor: cursorInfo.value })
     }
     eventListeners.mousedown = e => {
       onMousedown(e.e || e)
 
-      externalHandlers.mousedown?.({ e, cell: buildCellPayload(e), cursor: cursorInfo.value })
+      externalHandlers.mousedown?.({ e, cell: cellInfo.value, cursor: cursorInfo.value })
     }
   }
 
@@ -476,10 +436,8 @@ const cellEventListeners = computed(() => {
     // Note: increasing the touch object longevity to keep the cursor position and date would not
     // work because the dblclick can have a fast click and a long hold second click and it should
     // still fire.
-
-    // dblclick can happen after mouseup which cleared touch.schedule; detect schedule from DOM instead.
     eventListeners.dblclick = e => {
-      externalHandlers.dblclick?.({ e, cell: buildCellPayload(e), cursor: getTimeAtCursor(e) })
+      externalHandlers.dblclick?.({ e, cell: cellInfo.value, cursor: getTimeAtCursor(e) })
     }
   }
 
@@ -705,7 +663,6 @@ const removeEventListeners = () => {
 
 const recalculateOverlaps = () => {
   overlappingEvents.value = eventsManager.getCellOverlappingEvents(props.start, props.end, props.allDay)
-  overlappingBackgroundEvents.value = eventsManager.getCellOverlappingEvents(props.start, props.end, props.allDay, true)
 }
 
 watch(
@@ -713,7 +670,7 @@ watch(
   // Also check if the schedules change in case the events are the same
   [
     () => !view.isYears && !view.isYear && cellForegroundEvents.value.map(e => `${e._.id}${e.start.getTime()}${e.end.getTime()}`).join(),
-    config.schedules
+    () => config.schedules
   ],
   async () => {
     await nextTick() // Use nextTick to avoid recursive updates.
