@@ -638,20 +638,7 @@ const createEventIfAllowed = async e => {
 
   let eventToCreate = { ...eventPlaceholder.value, start, end }
 
-  // If there's a @event-create listener, call it and check if it returns true to accept the event
-  // creation or false to cancel it. If no listener, create the event.
-  // The call to the handler is wrapped in a promise so the user may open an event editor and modify
-  // the event before sending in back and resolving the promise.
-  const { create: createListener } = config.eventListeners.event
-
-  if (typeof createListener === 'function') {
-    const eventCopy = eventToCreate
-    eventToCreate = await new Promise(resolve => createListener({ e, event: eventToCreate, cell: cellInfo.value, resolve, cursor: cursorInfo.value }))
-    // eventToCreate may be true, false or an updated event object to create.
-    if (eventToCreate && typeof eventToCreate === 'object') view.createEvent(eventToCreate)
-    if (eventToCreate && typeof eventToCreate === 'boolean') view.createEvent(eventCopy)
-  }
-  else view.createEvent(eventToCreate)
+  await view.createEvent(eventToCreate, e, cellInfo.value, cursorInfo.value)
   navigator.vibrate?.(200) // Haptic feedback on supported devices and browsers.
 }
 

@@ -220,7 +220,7 @@ export const useEvents = vuecal => {
   }
 
   // Create a new event and add it to the events list.
-  const createEvent = newEvent => {
+  const createEvent = async (newEvent, e, cell, cursor) => {
     if (!newEvent.start || !newEvent.end) {
       console.error('Vue Cal: Cannot create an event without valid start and end dates.')
       return
@@ -242,7 +242,27 @@ export const useEvents = vuecal => {
     newEvent._.id = ++uid
 
     newEvent._.fireCreated = true // Flag to fire the 'event-created' event on first mounted.
-    config.events.push(newEvent) // Add the new event to the source of truth.
+
+    // If there's an @event-create listener, call it and check if it returns true to accept the event
+    // creation or false to cancel it. If no listener, create the event.
+    // The call to the handler is wrapped in a promise so the user may open an event editor and modify
+    // the event before sending in back and resolving the promise.
+    const { create: createListener } = config.eventListeners.event
+
+    if (typeof createListener === 'function') {
+      const eventCopy = { ...newEvent }
+      newEvent = await new Promise(resolve => createListener({
+        e,
+        event: newEvent,
+        cell,
+        resolve,
+        cursor
+      }))
+      // newEvent may be true, false or an updated event object to create.
+      if (newEvent && typeof newEvent === 'object') config.events.push(newEvent)
+      if (newEvent && typeof newEvent === 'boolean') config.events.push(eventCopy)
+    } else config.events.push(newEvent)
+
     return newEvent
   }
 

@@ -155,8 +155,8 @@ const addEventFromOutside = () => {
   })
 }
 
-const addEventFromVueCal = () => {
-  vueCalRef.value.view.createEvent({
+const addEventFromVueCal = async () => {
+  await vueCalRef.value.view.createEvent({
     title: 'New Event!',
     start: new Date().subtractHours(2),
     end: new Date().subtractHours(1),
