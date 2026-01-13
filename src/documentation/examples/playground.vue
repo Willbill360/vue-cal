@@ -264,7 +264,8 @@ const addEventFromVueCal = () => {
   })
 }
 
-const log = (...args) => 
+// biome-ignore lint: for this test we want to show the logs
+const log = (...args) => console.log(...args)
 
 const eventSelection = reactive({
   onEventDelayedClick: e => {

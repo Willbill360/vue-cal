@@ -149,7 +149,7 @@ export const useConfig = (vuecal, props, attrs) => {
   const selectedDate = computed(() => {
     if (typeof props.selectedDate === 'string') return dateUtils.stringToDate(props.selectedDate)
     if (props.selectedDate instanceof Date) return props.selectedDate
-    if (!props.selectedDate) 
+    if (!props.selectedDate) console.warn('Vue Cal: Info - The provided selected date is undefined.')
     else console.warn('Vue Cal: The provided selected date is invalid:', props.selectedDate)
   })
 

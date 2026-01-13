@@ -1,5 +1,6 @@
 services:
   vue-cal:
+    container_name: vue-cal
     build: .
     ports:
       - "5373:5173"

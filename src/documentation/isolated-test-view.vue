@@ -168,7 +168,8 @@ const deleteEvent = () => {
   vueCalRef.value.view.deleteEvent({ id: 123 })
 }
 
-const log = (...args) => 
+// biome-ignore lint: for this test, we want to show the logs
+const log = (...args) => console.log(...args)
 
 const onViewChange = view => {
   fetchEvents(view.start.format(), view.end.format())

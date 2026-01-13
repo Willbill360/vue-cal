@@ -531,7 +531,6 @@ import { VueCal, stringToDate, countDays  } from '@/vue-cal'
 
 const store = useAppStore()
 
-const cl = (...args) => 
 const exSlotsExampleEl = ref(null)
 const exSlots = reactive({
   title: ref(false),
