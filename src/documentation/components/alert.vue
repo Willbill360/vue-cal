@@ -18,10 +18,10 @@ const props = defineProps({
 
 const type = computed(() => {
   if (props.success) return 'success'
-  else if (props.error) return 'error'
-  else if (props.warning) return 'warning'
-  else if (props.tip) return 'tip'
-  else if (props.info) return 'info'
+  if (props.error) return 'error'
+  if (props.warning) return 'warning'
+  if (props.tip) return 'tip'
+  if (props.info) return 'info'
   return 'default'
 })
 

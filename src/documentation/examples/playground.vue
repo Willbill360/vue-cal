@@ -248,7 +248,7 @@ const mainVuecalConfig = reactive({
 let eventCounter = 2 // Starts with 2 events in the array.
 const addEventFromOutside = () => {
   mainVuecalConfig.events.push({
-    title: 'Event ' + ++eventCounter,
+    title: `Event ${++eventCounter}`,
     start: (new Date()).subtractHours(2),
     end: (new Date()).subtractHours(1),
     schedule: ((eventCounter - 1) % 2) + 1
@@ -257,14 +257,14 @@ const addEventFromOutside = () => {
 
 const addEventFromVueCal = () => {
   vueCalRef.value.view.createEvent({
-    title: 'Event ' + ++eventCounter,
+    title: `Event ${++eventCounter}`,
     start: new Date(),
     end: (new Date()).addHours(1),
     schedule: ((eventCounter - 1) % 2) + 1
   })
 }
 
-const log = (...args) => console.log(...args)
+const log = (...args) => 
 
 const eventSelection = reactive({
   onEventDelayedClick: e => {

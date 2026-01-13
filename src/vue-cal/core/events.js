@@ -29,7 +29,7 @@ export const useEvents = vuecal => {
     // Use stable sort to avoid unnecessary reordering when dates haven't changed.
     const sortedEvents = config.events.slice().sort((a, b) => a.start - b.start < 0 ? -1 : 1)
 
-    for (let event of sortedEvents) {
+    for (const event of sortedEvents) {
       // Check if event needs processing.
       // --------------------------------------------------
       // First check if dates are strings (need normalization) or methods are missing.
@@ -400,8 +400,8 @@ export const useEvents = vuecal => {
     const endMonth = end.getMonth() + 1
     const startDay = start.getDate()
     const endDay = end.getDate()
-    const startTime = start.getTime()
-    const endTime = end.getTime()
+    const _startTime = start.getTime()
+    const _endTime = end.getTime()
     const rangeStartTimestamp = new Date(start).setHours(0, 0, 0, 0) // Don't modify the original date!
     const rangeEndTimestamp = new Date(end).setHours(23, 59, 59, 999) // Don't modify the original date!
 
@@ -529,7 +529,7 @@ export const useEvents = vuecal => {
     // Set the end date to the hovered cell's start date while preserving the time at cursor position.
     if (resizeState.moveX && vuecal.touch?.currentHoveredCell && resizeState.cellEl) {
       // Get the current hovered cell date from global touch state.
-      const currentCellDate = new Date(vuecal.touch.currentHoveredCell.__vueParentComponent.props.start)
+      const _currentCellDate = new Date(vuecal.touch.currentHoveredCell.__vueParentComponent.props.start)
 
       // Set the event end date to the hovered cell's date.
       // newEnd.setDate(currentCellDate.getDate())

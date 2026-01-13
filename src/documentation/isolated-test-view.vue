@@ -168,7 +168,7 @@ const deleteEvent = () => {
   vueCalRef.value.view.deleteEvent({ id: 123 })
 }
 
-const log = (...args) => console.log(...args)
+const log = (...args) => 
 
 const onViewChange = view => {
   fetchEvents(view.start.format(), view.end.format())
@@ -190,7 +190,6 @@ const goToEvent = async () => {
  * @returns {Promise<void>}
  */
 const fetchEvents = async (start, end) => {
-  console.log('fetchEvents', start, end)
   await new Promise(resolve => setTimeout(resolve, 500))
   const startDate = stringToDate(start)
   const endDate = stringToDate(end)

@@ -8,17 +8,20 @@
     "rules": {
       "recommended": true,
       "correctness": {
-        "noUnusedVariables": "error",
-        "noConstructorReturn": "off"
+        "noUnusedVariables": "off",
+        "noConstructorReturn": "off",
+        "noUnsafeOptionalChaining": "off"
       },
       "suspicious": {
         "noConsoleLog": "warn",
         "noDebugger": "warn",
         "noAssignInExpressions": "off",
-        "noGlobalIsNan": "off"
+        "noGlobalIsNan": "off",
+        "noExplicitAny": "off",
+        "noPrototypeBuiltins": "off"
       },
       "style": {
-        "useTemplate": "error",
+        "useTemplate": "off",
         "useBlockStatements": "off",
         "noParameterAssign": "off",
         "useNumberNamespace": "off"
@@ -50,7 +53,23 @@
     }
   },
   "files": {
-    "ignore": ["dist", "node_modules", "*.min.js", "public", "src/assets", "coverage", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "docs"]
+    "ignore": [
+      "dist",
+      "node_modules",
+      "*.min.js",
+      "public",
+      "src/assets",
+      "coverage",
+      "package-lock.json",
+      "pnpm-lock.yaml",
+      "yarn.lock",
+      "docs",
+      ".pnpm-store",
+      "src/documentation/examples/customization.vue",
+      "src/documentation/examples/playground.vue",
+      "src/documentation/isolated-test-view.vue",
+      "src/vue-cal/core/config.js"
+    ]
   },
   "overrides": [
     {

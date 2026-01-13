@@ -5,9 +5,9 @@ import { pxToPercentage, percentageToMinutes } from '../utils/conversions'
  * Events drag and drop composable.
  */
 
-const holdOverTimeout = 800 // How long we should hold over an element before it reacts.
-let changeViewTimeout = null
-let pressPrevOrNextInterval = null
+const _holdOverTimeout = 800 // How long we should hold over an element before it reacts.
+const _changeViewTimeout = null
+const _pressPrevOrNextInterval = null
 const viewBeforeDrag = reactive({ id: null, date: null }) // To go back if cancelling.
 let viewChanged = false
 let cancelViewChange = true

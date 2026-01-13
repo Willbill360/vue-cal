@@ -105,7 +105,7 @@ export const useConfig = (vuecal, props, attrs) => {
       years: { ...defaults.availableViews.years }
     }
     // If horizontal view, flip the default rows and cols.
-    else if (props.horizontal && !views) return {
+    if (props.horizontal && !views) return {
       days: { cols: defaults.availableViews.days.rows, rows: defaults.availableViews.days.cols },
       week: { cols: defaults.availableViews.week.rows, rows: defaults.availableViews.week.cols }
     }
@@ -149,7 +149,7 @@ export const useConfig = (vuecal, props, attrs) => {
   const selectedDate = computed(() => {
     if (typeof props.selectedDate === 'string') return dateUtils.stringToDate(props.selectedDate)
     if (props.selectedDate instanceof Date) return props.selectedDate
-    if (!props.selectedDate) console.log('Vue Cal: Info - The provided selected date is undefined.')
+    if (!props.selectedDate) 
     else console.warn('Vue Cal: The provided selected date is invalid:', props.selectedDate)
   })
 

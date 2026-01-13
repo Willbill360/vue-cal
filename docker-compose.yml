@@ -1,0 +1,10 @@
+services:
+  vue-cal:
+    build: .
+    ports:
+      - "5373:5173"
+    volumes:
+      - .:/app
+    environment:
+      - NODE_ENV=development
+    tty: true

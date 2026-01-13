@@ -839,11 +839,11 @@ const exOpenEventDetails = reactive({
 const exEventsVModel = reactive({
   counter: 0,
   events: ref([]),
-  onEventCreate: ({ event, resolve }) => resolve({ ...event, title: 'Event ' + ++exEventsVModel.counter }),
+  onEventCreate: ({ event, resolve }) => resolve({ ...event, title: `Event ${++exEventsVModel.counter}` }),
   addEvent: () => exEventsVModel.events.push({
     start: new Date(),
     end: new Date().addHours(1),
-    title: 'Event ' + ++exEventsVModel.counter
+    title: `Event ${++exEventsVModel.counter}`
   })
 })
 

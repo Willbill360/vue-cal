@@ -5,7 +5,9 @@
 import { ref } from 'vue'
 
 export const useDateUtils = (initTexts, EnUs) => {
-  let now, todayDate, todayF
+  let now
+  let todayDate
+  let todayF
   let _dateObject = {}
   let _timeObject = {}
   const texts = ref(initTexts)
@@ -116,7 +118,7 @@ export const useDateUtils = (initTexts, EnUs) => {
     }
 
     if (typeof input === 'number') return adjustMinutes(input)
-    else if (input instanceof Date) {
+    if (input instanceof Date) {
       let minutes = adjustMinutes(input.getMinutes())
       if (minutes >= 60) {
         input.setHours(input.getHours() + 1)
@@ -156,8 +158,8 @@ export const useDateUtils = (initTexts, EnUs) => {
    */
   const isSameDate = (date1, date2) => {
     if (!date1 || !date2) return console.warn(`Vue Cal: missing date${!date1 ? '1' : '2'} parameter for comparison with \`isSameDate(date1, date2)\`.`)
-    else if (!isValid(date1)) return console.warn(`Vue Cal: invalid date1 provided for comparison with \`isSameDate(date1, date2)\`: \`${date1}\`.`)
-    else if (!isValid(date2)) return console.warn(`Vue Cal: invalid date2 provided for comparison with \`isSameDate(date1, date2)\`: \`${date2}\`.`)
+    if (!isValid(date1)) return console.warn(`Vue Cal: invalid date1 provided for comparison with \`isSameDate(date1, date2)\`: \`${date1}\`.`)
+    if (!isValid(date2)) return console.warn(`Vue Cal: invalid date2 provided for comparison with \`isSameDate(date1, date2)\`: \`${date2}\`.`)
 
     // Most efficient way to compare dates without time.
     return (
@@ -180,7 +182,7 @@ export const useDateUtils = (initTexts, EnUs) => {
 
   // Returns the last Monday or Sunday (depending on weekStartsOnSunday) before a date or that date if it is.
   // If no date is given, today is used.
-  const getPreviousFirstDayOfWeek = (date = null, weekStartsOnSunday) => {
+  const getPreviousFirstDayOfWeek = (date, weekStartsOnSunday) => {
     const prevFirstDayOfWeek = (date && new Date(date.valueOf())) || new Date()
     const dayModifier = weekStartsOnSunday ? 7 : 6
     prevFirstDayOfWeek.setDate(prevFirstDayOfWeek.getDate() - (prevFirstDayOfWeek.getDay() + dayModifier) % 7)
@@ -295,7 +297,7 @@ export const useDateUtils = (initTexts, EnUs) => {
       s: () => _hydrateTimeObject(date, txts).s
     }
 
-    return format.replace(/(\{[a-zA-Z]+\}|[a-zA-Z]+)/g, (m, contents) => {
+    return format.replace(/(\{[a-zA-Z]+\}|[a-zA-Z]+)/g, (_m, contents) => {
       const result = dateObj[contents.replace(/\{|\}/g, '')]
       return result !== undefined ? result() : contents
     })
@@ -332,7 +334,7 @@ export const useDateUtils = (initTexts, EnUs) => {
     if (!txts) txts = texts.value
     const timeObj = _hydrateTimeObject(date, txts)
 
-    const formatted = format.replace(/(\{[a-zA-Z]+\}|[a-zA-Z]+)/g, (m, contents) => {
+    const formatted = format.replace(/(\{[a-zA-Z]+\}|[a-zA-Z]+)/g, (_m, contents) => {
       const result = timeObj[contents.replace(/\{|\}/g, '')]
       return result !== undefined ? result : contents
     })
@@ -410,7 +412,9 @@ export const useDateUtils = (initTexts, EnUs) => {
   const _hydrateTimeObject = (date, txts) => {
     if (_timeObject.am) return _timeObject
 
-    let H, m, s
+    let H
+    let m
+    let s
     if (date instanceof Date) {
       H = date.getHours()
       m = date.getMinutes()
